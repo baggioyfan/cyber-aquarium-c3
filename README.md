@@ -1,0 +1,106 @@
+# 赛博鱼缸 · ESP32-C3 SuperMini + 25.4 mm 分光棱镜
+
+一块 4MB 的 ESP32-C3 SuperMini 驱动 1.54" 240×240 的 ST7789 屏，画面经一块 25.4 mm 胶合立方棱镜反射，鱼就悬浮在玻璃方块里。佩珀尔幻象（Pepper's ghost）的老把戏，只是把实物从舞台换成了屏幕。
+
+基于 [mochimochi-man/Aquarium_Espresso_C3](https://github.com/mochimochi-man/Aquarium_Espresso_C3)（MIT）改造，针对**棱镜观看场景**做了三处关键修改，见下文。上游原始文档在 [`docs/`](docs/)。
+
+---
+
+## 硬件清单
+
+| 件 | 规格 | 备注 |
+|---|---|---|
+| 主控 | ESP32-C3 SuperMini | 4MB Flash，无 PSRAM |
+| 屏 | 1.54" ST7789，240×240，SPI | 显示区 27.72 × 27.72 mm |
+| 棱镜 | 25.4 mm 胶合四棱镜（1 英寸立方） | 50/50 分光膜效果最好 |
+| 线材 | 杜邦线 6 根 | SuperMini 没有自动下载电路 |
+
+## 接线
+
+| ST7789 | SuperMini |
+|---|---|
+| VCC | 3V3 |
+| GND | GND |
+| SCLK | **GPIO6** |
+| MOSI (SDA) | **GPIO7** |
+| DC | **GPIO4** |
+| CS | **GPIO5** |
+| RST | 3V3 |
+| BLK | 3V3（不接则黑屏） |
+
+避开 GPIO9（BOOT 键）与 GPIO18/19（USB）。引脚要改的话，在 `platformio.ini` 的 `build_flags` 里改 `-DPIN_TFT_*` 即可。
+
+## 编译
+
+不用在本地装工具链。推到 GitHub 后 Actions 自动编译，产物在 Actions → 最新一次 run → Artifacts：
+
+- **`merged.bin`** —— 单文件，烧到 `0x0`
+- `bootloader.bin` / `partitions.bin` / `firmware.bin` —— 分文件，见下表偏移
+
+本地编译也可以：
+
+```bash
+pio run -e esp32c3
+```
+
+## 烧录
+
+**方式一：合并镜像（推荐）**
+
+flash_download_tool 选 ESP32-C3，把 `merged.bin` 拖进去，地址填 `0x0`，Download。
+
+**方式二：命令行**
+
+```bash
+esptool.py --chip esp32c3 -p /dev/tty.usbmodem* -b 460800 \
+  write_flash 0x0 bootloader.bin 0x8000 partitions.bin 0x10000 firmware.bin
+```
+
+SuperMini 没有自动下载电路，如果报 `Failed to connect`：**按住 BOOT → 插 USB → 松开**，进下载模式再刷。
+
+## 组装
+
+1. 屏平放，**发光面朝上**
+2. 棱镜以 45° 胶合面朝向观察者，坐在屏上，只盖住中间 25.4 mm
+3. 棱镜以外露出的屏沿必须挡黑（固件已把最外 10 px 强制画黑，外壳再压一道边更稳）
+4. 观察者从 45° 斜上方看，鱼悬浮在方块内
+
+亮环境和暗环境差别很大。若棱镜是普通胶合（无分光膜），反射率只有 8~10%，需要关灯；棱镜背面贴黑绒布能提高对比。
+
+## 串口命令（115200）
+
+接上 USB，`pio device monitor` 或任意串口工具：
+
+| 命令 | 作用 |
+|---|---|
+| `SET 1 GPY` | 第 1 号位放孔雀鱼，重启后生效 |
+| `SET ALL NEO GPY GPY BLK COR` | 五个位一次设完 |
+| `SHOW` | 看当前配置 |
+| `RESET` | 全部回到随机 |
+| `HELP` | 列出所有鱼种代码 |
+
+## 相对上游的三处改动
+
+| 改动 | 位置 | 原因 |
+|---|---|---|
+| 画布 320×240 → **240×240** | `gfx.h`、`sim.h`、`lgfx_setup.h` | 方形屏 + 方棱镜；`setRotation(1)` 改为 `0` |
+| 删掉 7 张水草背景照片（~1MB）→ **纯黑底** | `gfx.cpp` `fbBackdrop()`、删除 `bg565.cpp` | 照片会让整块屏发光，棱镜里变成一块亮板，鱼失去悬浮感 |
+| 最外圈 10 px **强制黑** | `.ino` `maskBorder()` | 屏 27.72 mm 比棱镜 25.4 mm 宽，露出的 1.16 mm 边缘会直接漏光 |
+
+顺带：删掉背景图后 flash 占用大幅下降，4MB 板子从"刚好"变成宽裕。
+
+## 可能遇到的问题
+
+**画面偏移、底部有一条残影** —— 部分 240×240 的 ST7789 面板有 80 行显存偏移。改 `lgfx_setup.h`：
+
+```cpp
+cfg.offset_y = 80;   // 或 0 / 80，试出来为止
+```
+
+**颜色反了（红蓝对调）** —— `cfg.rgb_order = true;`
+
+**全白或全黑** —— 先查 BLK 有没有接 3V3，再查 USB 线是不是只能供电。
+
+## 许可
+
+上游为 MIT，本改造同样 MIT。原作者：mochimochi-man（X: @MochimochimanEX）。
