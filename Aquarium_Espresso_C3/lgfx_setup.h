@@ -32,8 +32,11 @@
 #define PIN_TFT_RST  -1     // set to the GPIO it is wired to, if it is wired
 #define PIN_TFT_BLK  -1     // this LCD has no BLK pin: the backlight is always on
 
-// The C3's general-purpose SPI runs to 80MHz.
-#define TFT_SPI_FREQ 80000000
+// The C3's general-purpose SPI runs to 80MHz, but on a breadboard/dupont run
+// the 1.54" panel starts taking corrupted bytes as commands after a few
+// seconds and drops into sleep - the picture appears, then goes black.
+// 40MHz is comfortably inside the panel's spec and only costs ~3fps.
+#define TFT_SPI_FREQ 40000000
 
 class LGFX : public lgfx::LGFX_Device {
     lgfx::Panel_ST7789 _panel;
