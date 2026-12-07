@@ -43,6 +43,7 @@
 #include "sim.h"
 #include "renderer.h"
 #include "bubbles.h"
+#include "plants.h"
 #include "fastmath.h"
 #include <Preferences.h>
 
@@ -365,6 +366,7 @@ void setup() {
   Serial.printf("backdrop: black\n");
 
   bubblesInit();
+  plantsInit();                // the floor bed: procedural, not a photo
 
   uint32_t t0 = millis();
   if (!buildRigs()) {
@@ -461,6 +463,7 @@ void loop() {
     if (secretT > SECRET_HOLD + SECRET_FADE) secretT = -1.0f;
   }
   bubblesStep(dt);
+  plantsStep(dt);
   stepSim(sim, dt);
   uint32_t m4 = micros();
   accWait += m1 - m0;

@@ -20,6 +20,7 @@
 #pragma GCC optimize("O3")
 #include "renderer.h"
 #include "bubbles.h"
+#include "plants.h"
 #include "cardfish.h"
 #include "fastmath.h"
 #include <esp_timer.h>
@@ -1293,7 +1294,8 @@ void renderBack(int y0, int y1) {
   const int cid = xPortGetCoreID();
   clipBand(y0, y1);
   int64_t _r0 = esp_timer_get_time();
-  fbBackdrop(y0, y1);            // backdrop photo, straight out of flash
+  fbBackdrop(y0, y1);            // clear back to black
+  plantsDraw(y0, y1);            // the bed along the floor, under everything
   bubblesDraw(y0, y1);         // the air line, behind everything that swims
   tRestore[cid] += (uint32_t)(esp_timer_get_time() - _r0);
   clipBand(0, FB_H);
