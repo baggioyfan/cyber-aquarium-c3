@@ -1370,7 +1370,7 @@ static void stepFish(Sim& sim, Fish& f, float dt) {
     wx *= k;
     wy *= k;
     // it does not take it lying down
-    f.thrash = fmaxf(f.thrash, k * fminf(1.0f, -wy * (1.0f / 45.0f)) * 0.45f);
+    f.thrash = fmaxf(f.thrash, k * fminf(1.0f, -wy * (1.0f / 25.0f)) * 0.45f);
     f.lifted = 1.2f;
   }
 

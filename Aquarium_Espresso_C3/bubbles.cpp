@@ -20,7 +20,8 @@ static const float R_X0 = 246.0f, R_X1 = 300.0f;
 // A diaphragm pump is a rubber membrane flapping behind a small buffer, so what
 // leaves the stone is not a constant stream but a rate that swells and thins a
 // couple of times a second.
-static const float PUFF_HZ    = 26.0f;  // puffs per second
+static const float PUFF_HZ    = 12.0f;  // puffs per second (halved: on a 240px
+                                        // panel the original rate read as boiling)
 static const float THROB_HZ   = 2.3f;   // the pump's own pulse
 static const float THROB_AMT  = 0.42f;
 
@@ -54,8 +55,9 @@ static const float FAN_PX = 26.0f;
 // completely. Measured against the fish: a neon tetra cruises at 14px/s, so a
 // core this strong is unmistakably something happening *to* the fish rather
 // than something it is doing.
-static const float LIFT_MAX    = 62.0f;
-static const float LIFT_SPREAD = 34.0f;  // outward flow where it hits the top
+static const float LIFT_MAX    = 34.0f;   // scaled with the bubble rise: a
+                                         // slower plume drags a weaker chimney
+static const float LIFT_SPREAD = 20.0f;  // outward flow where it hits the top
 static const float LIFT_CORE   = 5.0f;   // half-width at the stone
 
 static inline float smoothstep(float a, float b, float v) {
@@ -127,7 +129,10 @@ static void spawn() {
   const float r0 = rrange(R_MIN, R_MAX);
   b.r0 = (int32_t)(r0 * 65536.0f);
   // Bigger ones rise faster: drag goes as the area, buoyancy as the volume.
-  b.vy = (int32_t)((50.0f + r0 * 44.0f + rrange(-5.0f, 5.0f)) * 65536.0f);
+  // Halved from the upstream rates: over a 190px climb the old speeds crossed
+  // the whole tank in 2-3s, which on a 25mm cube reads as fizz rather than a
+  // slow plume.
+  b.vy = (int32_t)((26.0f + r0 * 22.0f + rrange(-3.0f, 3.0f)) * 65536.0f);
   // Which side of the plume this one ends up on, biased towards the middle so
   // the fan has a dense core and thin edges rather than a hard rim.
   float t = frand() + frand() - 1.0f;

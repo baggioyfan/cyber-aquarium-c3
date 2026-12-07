@@ -9,9 +9,11 @@
 // shape is a taper, the motion is a sine per row, and the colour is two
 // greens - a dim body and a slightly brighter tip.
 //
-// The palette is deliberately dark. In the prism the only thing that should
-// read as a light source is the fish; the bed is there to give the eye a floor
-// and some parallax, not to compete. Roughly an order of magnitude dimmer.
+// The palette sits well below the fish - the fish are the light source in the
+// prism, the bed only gives the eye a floor - but it has to be bright enough to
+// actually be seen. Body green runs 70..96 of 255, tips 110..135: still a
+// couple of stops under a lit fish, roughly 3.5x the first pass, which read as
+// black on a real panel.
 // ---------------------------------------------------------------------------
 namespace {
 
@@ -65,9 +67,9 @@ void plantsInit() {
     b.amp = 1.8f + (float)(esp_random() % 100) / 100.0f * 1.8f;   // 1.8..3.6
     b.k   = 0.14f + (float)(esp_random() % 100) / 450.0f;
     b.ph  = (float)(int)(esp_random() % 1024);
-    int g = 22 + (int)(esp_random() % 12);
-    b.c    = rgb565(3, g, 14);
-    b.cTip = rgb565(8, g + 18, 22);
+    int g = 70 + (int)(esp_random() % 26);
+    b.c    = rgb565(8, g, 28);
+    b.cTip = rgb565(20, g + 40, 45);
   }
 }
 
