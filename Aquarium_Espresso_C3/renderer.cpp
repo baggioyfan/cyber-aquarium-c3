@@ -58,6 +58,12 @@ uint32_t tSeg[2] = { 0, 0 },     tExtra[2] = { 0, 0 };
 static const float HAZE_MAX = 0.10f;
 static const int   HAZE_R8 = 46, HAZE_G8 = 86, HAZE_B8 = 92;
 
+// Global size gain on everything a fish is drawn from. On a 240x240 panel
+// behind a 25.4 mm cube the sprites came out ~2.8 mm long, which reads as
+// specks rather than fish; 1.5x puts the nearest ones near 4 mm, which is
+// about as large as the cube allows before a fish looks bigger than the tank.
+static const float FISH_GAIN = 1.5f;
+
 static inline float hazeFor(float sf) {
   float h = (1.28f - sf) * (HAZE_MAX / 0.54f);
   return h < 0 ? 0 : (h > HAZE_MAX ? HAZE_MAX : h);
@@ -268,7 +274,7 @@ static void IRAM_ATTR drawSegment(const Rig& rig, const Fish& f, const FishPrep&
   // first and the tail last.
   const float sdx = P.sdx[b], sdy = P.sdy[b];
   const float slen = P.slen[b];
-  const float gsf = sf * f.lenScale;               // drawn size (depth + surface copies)
+  const float gsf = sf * f.lenScale * FISH_GAIN;   // drawn size (depth + surface copies)
   const float full = segW * gsf;
   const float invFull = 1.0f / (full > 0.1f ? full : 0.1f);   // one divide, not four
   // (The tail keeps the same floor as the rest: it flips over at its narrowest,
@@ -726,7 +732,7 @@ static void IRAM_ATTR drawSail(const Rig& rig, const Fish& f, float sY, float sf
     // together, down to nothing - and a strip of no width is not drawn, so the
     // sail blinked out. Keep each strip at least the width the body keeps
     // (drawSegment floors its foreshortening at 0.22), along the back.
-    const float minU = 0.22f * sf * f.lenScale;
+    const float minU = 0.22f * sf * f.lenScale * FISH_GAIN;
     if (ux * ux + uy * uy < minU * minU) { ux = tx * minU; uy = ty * minU; }
     const float det = ux * vy - uy * vx;
     if (fabsf(det) < 1e-4f) continue;
