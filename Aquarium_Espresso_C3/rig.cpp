@@ -1,5 +1,6 @@
 #include "rig.h"
 #include "cardfish.h"
+#include "critter_fish_art.h"
 #include <esp_heap_caps.h>
 #include <string.h>
 
@@ -147,17 +148,63 @@ const SpeciesCfg NOTHO = {
   18.5f, 0.50f, 0.0f, 100.0f, 185.0f, 0.38f, 0, NOTHO_ART,
 };
 
+// --- the three that were drawn, not photographed ---------------------------
+//
+// Their shapes come from tools/make_critters.py. A sprite drawn by hand has no
+// matte to fight, so the only thing to get right is the silhouette: at 24px a
+// fish is read by outline and one strong colour, and these three were picked so
+// that each adds something the tank does not already have - bars, a fan, a cool
+// body.
+
+// Amphiprion ocellaris. Normally a reef fish, but the tank is a look, not a
+// biotope, and a white-barred orange body is the one silhouette nobody mistakes.
+// Slow for its size and keeps to the middle; it often arrives twice at once,
+// because a place can deal two of anything.
+const SpeciesCfg CLOWNFISH = {
+  SP_CLOWN, "OCELLARIS CLOWN", 2, 8.0f,
+  24, 13, 24.0f / 4,
+  10.5f, 3.0f, 2.6f,
+  { 0, 0.14f, 0.45f, 1.05f, 1.95f },
+  17.0f, 0.35f, 45.0f, 45.0f, 145.0f, 0.32f, 0, CLOWN_ART,
+};
+
+// Betta splendens, male. The tail is most of the sprite, so the bones have to
+// carry a wide amplitude out at the tip or the fan sits there as a rigid
+// triangle: A[] climbs faster than any other species here, and fanRipple is
+// nearly double, which is what makes the edge of the fin travel.
+const SpeciesCfg BETTA = {
+  SP_BETTA, "BETTA", 1, 6.5f,
+  28, 14, 28.0f / 4,
+  7.0f, 2.0f, 1.4f,
+  { 0, 0.10f, 0.38f, 0.90f, 1.70f },
+  19.6f, 0.60f, 55.0f, 55.0f, 140.0f, 0.22f, 0, BETTA_ART,
+};
+
+// Trichopodus trichopterus, blue form. Sculls on its pectorals rather than
+// beating a tail, which is the same treatment the puffer gets: almost no bend
+// until the very end of the body.
+const SpeciesCfg GOURAMI = {
+  SP_GOURAMI, "BLUE GOURAMI", 1, 10.0f,
+  24, 12, 24.0f / 4,
+  9.0f, 2.6f, 2.2f,
+  { 0, 0.06f, 0.22f, 0.62f, 1.20f },
+  17.0f, 0.40f, 0.0f, 90.0f, 150.0f, 0.28f, 0, GOURAMI_ART,
+};
+
 const SpeciesCfg* const NEW_SPECIES[N_NEWSP] = {
   &CLOWNLOACH, &PUFFER, &PLATY, &PANCHAX, &NOTHO,
+  &CLOWNFISH, &BETTA, &GOURAMI,
 };
 
 Rig RIGS[N_RIGS];
 
 // Per-pixel sprite fetches out of flash thrash the C3's small data cache, so
-// the art is copied into RAM once at boot (about 13KB - the heap has room).
+// the art is copied into RAM once at boot (about 16.5KB - the heap has room).
+// The count is the sum of W*H over every rig that has art: 3164 before the
+// three drawn fish went in, 992 more for those (312 + 392 + 288).
 static RGBA8* sArtRam = nullptr;
 bool allocArtRam() {
-  const size_t bytes = (size_t)(3164 + 32) * sizeof(RGBA8);
+  const size_t bytes = (size_t)(4156 + 32) * sizeof(RGBA8);
   sArtRam = (RGBA8*)heap_caps_malloc(bytes, MALLOC_CAP_INTERNAL);
   return sArtRam != nullptr;
 }

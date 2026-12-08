@@ -329,7 +329,8 @@ static const float GAG_CHANCE = 0.05f;
 // reads and writes these and keeps them in NVS.
 enum FishCode : uint8_t {
   FC_RND = 0, FC_GPY, FC_EBI, FC_NEO, FC_SHR, FC_HAT, FC_PUF, FC_MOL, FC_PLA,
-  FC_PAN, FC_NOT, FC_BLK, FC_TGC, FC_COR, FC_LOA, FC_COUNT
+  FC_PAN, FC_NOT, FC_BLK, FC_TGC, FC_COR, FC_LOA,
+  FC_CLO, FC_BET, FC_GOU, FC_COUNT
 };
 static const int N_PLACES = 5;
 extern uint8_t gForce[N_PLACES];

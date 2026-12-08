@@ -45,6 +45,7 @@
 #include "bubbles.h"
 #include "plants.h"
 #include "clione.h"
+#include "critters.h"
 #include "fastmath.h"
 #include <Preferences.h>
 
@@ -369,6 +370,7 @@ void setup() {
   bubblesInit();
   plantsInit();                // the floor bed: procedural, not a photo
   clioneInit();                // the sea angel: eight baked frames, no spine
+  crittersInit();              // the shrimp and the crab, on the bed
 
   uint32_t t0 = millis();
   if (!buildRigs()) {
@@ -444,6 +446,10 @@ void loop() {
   // it drifts through the far water, behind every fish and in front of the bed.
   clioneDraw();
 
+  // Then the bed's own tenants: they stand on the blades, so they go over them,
+  // but they are below every fish and the fish pass in front.
+  crittersDraw();
+
   // the fish, the whole frame in one go: every fish is set up and drawn once
   renderBand(sim, 0, SCR_H, false);
   uint32_t m2 = micros();
@@ -471,6 +477,7 @@ void loop() {
   bubblesStep(dt);
   plantsStep(dt);
   clioneStep(dt);
+  crittersStep(dt);
   stepSim(sim, dt);
   uint32_t m4 = micros();
   accWait += m1 - m0;

@@ -138,12 +138,13 @@ uint8_t gForce[N_PLACES] = { FC_RND, FC_RND, FC_RND, FC_RND, FC_RND };
 
 static const char* const CODE_NAME[FC_COUNT] = {
   "RND", "GPY", "EBI", "NEO", "SHR", "HAT", "PUF", "MOL", "PLA",
-  "PAN", "NOT", "BLK", "TGC", "COR", "LOA",
+  "PAN", "NOT", "BLK", "TGC", "COR", "LOA", "CLO", "BET", "GOU",
 };
 static const char* const CODE_LABEL[FC_COUNT] = {
   "random", "guppy", "ebi-fry", "neon tetra", "amano shrimp", "silver hatchet",
   "green puffer", "sailfin molly", "platy", "striped panchax", "nothobranchius",
   "black tetra", "translucent glass catfish", "corydoras", "clown loach",
+  "ocellaris clown", "betta", "blue gourami",
 };
 const char* fishCodeName(uint8_t c)  { return c < FC_COUNT ? CODE_NAME[c] : "?"; }
 const char* fishCodeLabel(uint8_t c) { return c < FC_COUNT ? CODE_LABEL[c] : "?"; }
@@ -163,6 +164,8 @@ static const SpeciesCfg* cfgForCode(uint8_t c) {
     case FC_NEO: return &NEON;        case FC_PUF: return &PUFFER;
     case FC_PLA: return &PLATY;       case FC_PAN: return &PANCHAX;
     case FC_NOT: return &NOTHO;       case FC_LOA: return &CLOWNLOACH;
+    case FC_CLO: return &CLOWNFISH;   case FC_BET: return &BETTA;
+    case FC_GOU: return &GOURAMI;
     default:     return nullptr;
   }
 }
@@ -181,21 +184,23 @@ void makeSim(Sim& sim) {
     for (int p = 0; p < N_PLACES; p++) if (pc[p] == c) return true;
     return false;
   };
-  // the neons' three: more neons, or one of the four
-  static const uint8_t MATE5[5] = { FC_NEO, FC_PUF, FC_PLA, FC_PAN, FC_NOT };
-  // the guppies' places: guppies at twice the odds, or one of the four
-  static const uint8_t G6[6] = { FC_GPY, FC_GPY, FC_PUF, FC_PLA, FC_PAN, FC_NOT };
-  if (pc[0] == FC_RND) { uint8_t c; do c = MATE5[pick(5)]; while (used(c)); pc[0] = c; }
+  // the neons' three: more neons, or one of the seven others
+  static const uint8_t MATE8[8] = { FC_NEO, FC_PUF, FC_PLA, FC_PAN, FC_NOT,
+                                    FC_CLO, FC_BET, FC_GOU };
+  // the guppies' places: guppies at twice the odds, or one of the seven
+  static const uint8_t G9[9] = { FC_GPY, FC_GPY, FC_PUF, FC_PLA, FC_PAN, FC_NOT,
+                                 FC_CLO, FC_BET, FC_GOU };
+  if (pc[0] == FC_RND) { uint8_t c; do c = MATE8[pick(8)]; while (used(c)); pc[0] = c; }
   if (pc[1] == FC_RND) {
     if (rnd01() < GAG_CHANCE && !used(FC_EBI)) pc[1] = FC_EBI;
-    else { uint8_t c; do c = G6[pick(6)]; while (used(c)); pc[1] = c; }
+    else { uint8_t c; do c = G9[pick(9)]; while (used(c)); pc[1] = c; }
   }
-  if (pc[2] == FC_RND) { uint8_t c; do c = G6[pick(6)]; while (used(c)); pc[2] = c; }
+  if (pc[2] == FC_RND) { uint8_t c; do c = G9[pick(9)]; while (used(c)); pc[2] = c; }
   // The lower water. The loach always has the bottom place; the one above it
-  // takes whichever of the four the upper places did not use - three places can
+  // takes whichever of the pool the upper places did not use - three places can
   // claim at most three of them, so this always finds one.
-  static const uint8_t MID4[4] = { FC_PUF, FC_PLA, FC_PAN, FC_NOT };
-  if (pc[3] == FC_RND) { uint8_t c; do c = MID4[pick(4)]; while (used(c)); pc[3] = c; }
+  static const uint8_t MID7[7] = { FC_PUF, FC_PLA, FC_PAN, FC_NOT, FC_CLO, FC_BET, FC_GOU };
+  if (pc[3] == FC_RND) { uint8_t c; do c = MID7[pick(7)]; while (used(c)); pc[3] = c; }
   if (pc[4] == FC_RND) pc[4] = FC_LOA;
 #if TEST_HATCHET_JUMP
   pc[0] = FC_HAT; pc[2] = FC_HAT;

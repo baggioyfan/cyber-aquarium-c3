@@ -18,7 +18,8 @@ static const int BONES = 5;
 enum SpKey : uint8_t { SP_NEON = 0, SP_GUPPY = 1, SP_BLACK = 2, SP_CORY = 3,
                        SP_EBI = 4, SP_SHRIMP = 5, SP_CARD = 6,
                        SP_HATCHET = 7, SP_TRANSLUCENT = 8, SP_LOACH = 9, SP_PUFFER = 10,
-                       SP_MOLLY = 11, SP_PLATY = 12, SP_PANCHAX = 13, SP_NOTHO = 14 };
+                       SP_MOLLY = 11, SP_PLATY = 12, SP_PANCHAX = 13, SP_NOTHO = 14,
+                       SP_CLOWN = 15, SP_BETTA = 16, SP_GOURAMI = 17 };
 
 struct SpeciesCfg {
   SpKey       key;
@@ -53,19 +54,24 @@ extern const SpeciesCfg PUFFER;
 extern const SpeciesCfg PLATY;
 extern const SpeciesCfg PANCHAX;
 extern const SpeciesCfg NOTHO;
+// Drawn rather than photographed - there were no source mattes left for new
+// species - so they are in tools/make_critters.py and critter_art.h.
+extern const SpeciesCfg CLOWNFISH;
+extern const SpeciesCfg BETTA;
+extern const SpeciesCfg GOURAMI;
 // The ones that came second, in one list so stocking can walk it. It used to
 // also hold the hatchetfish and the glass catfish, and the first block the
 // black tetra, the corydoras, the Amano shrimp and the sailfin molly; those six
 // were removed because at 24px on a black background their photo-mattes read as
 // grey smudges rather than as fish. See git history for the sprites.
-static const int N_NEWSP = 5;
+static const int N_NEWSP = 8;
 extern const SpeciesCfg* const NEW_SPECIES[N_NEWSP];
 // Not const: how many there are and what they look like would be decided at
 // boot by what is on the SD card - but the C3 build has no card reader, so
 // this stays count 0 / art nullptr and nothing is stocked from it.
 extern SpeciesCfg CARDFISH;
-static const int N_RIGS = 13;         // neon, five guppy strains, gag, whatever
-                                      // is on the SD card, and the second five
+static const int N_RIGS = 16;         // neon, five guppy strains, gag, whatever
+                                      // is on the SD card, and the second eight
 
 extern Rig RIGS[N_RIGS];
 
