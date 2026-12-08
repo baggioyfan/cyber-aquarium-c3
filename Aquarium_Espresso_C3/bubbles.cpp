@@ -12,9 +12,13 @@
 static const float SURF_Y   = 16.0f;    // where a bubble breaks
 static const float STONE_Y0 = 206.0f;   // the stone is buried in the sand
 static const float STONE_Y1 = 219.0f;
-// ... towards one end or the other, never in the middle where the fish are
+// ... towards one end or the other, never in the middle where the fish are.
+// The span is the left one mirrored about the panel: 240 - 74 .. 240 - 20.
+// It used to be 246..300, which is a 320-wide panel's right end - on the 240
+// panel the stone landed past the edge half the time and blew its whole plume
+// outside the glass.
 static const float L_X0 = 20.0f,  L_X1 = 74.0f;
-static const float R_X0 = 246.0f, R_X1 = 300.0f;
+static const float R_X0 = 166.0f, R_X1 = 220.0f;
 
 // --- the pump ---------------------------------------------------------------
 // A diaphragm pump is a rubber membrane flapping behind a small buffer, so what

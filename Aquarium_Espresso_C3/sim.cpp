@@ -1252,7 +1252,7 @@ static void stepFish(Sim& sim, Fish& f, float dt) {
         // destination it has to travel to keeps the tank evenly used.
         float lo, hi;
         if ((f.x < 160.0f) != (rnd01() < 0.25f)) {      // usually cross over
-          lo = fminf(f.x + 70.0f, 250.0f); hi = 298.0f;
+          lo = fminf(f.x + 70.0f, 170.0f); hi = 220.0f;
         } else {
           lo = 22.0f; hi = fmaxf(f.x - 70.0f, 70.0f);
         }
@@ -1700,8 +1700,8 @@ void stepSim(Sim& sim, float dt) {
     m.y += m.vy * dt;
     if (m.y > VIEW::floorY - 3) m.y = VIEW::horizonY + 3;
     if (m.y < VIEW::horizonY + 2) m.y = VIEW::floorY - 4;
-    if (m.x < 6) m.x = 314;
-    if (m.x > 314) m.x = 6;
+    if (m.x < 6) m.x = FB_W - 6;
+    if (m.x > FB_W - 6) m.x = 6;
   }
 }
 
