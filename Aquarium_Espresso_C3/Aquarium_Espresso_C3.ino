@@ -116,26 +116,28 @@ SET ALL [Slot1-Species] [Slot2-Species] [Slot3-Species] [Slot3-Species] [Slot4-S
   SET ALL NEO GPY GPY BLK COR
 
 Species:
+ NEO:Neon Tetra
  GPY:Guppy
- HAT:Silver Hatchet
+ EBI:Ebi-fry (drawn as a guppy strain)
  PUF:Green Puffer
- MOL:Sailfin Molly
  PLA:Platy
  PAN:Striped Panchax
  NOT:Nothobranchius
- SHR:Yamato Shrimp
- BLK:Black Tetra
- TGC:Translucent Glass Catfish
- COR:Corydoras
  LOA:Clown Loach
+ CLO:Ocellaris Clown
+ BET:Betta
+ GOU:Blue Gourami
+ RND:random (any of the above)
 
-Default Species:
- Slot1:3fish NEO/HAT/PUF/MOL/PLA/PAN/NOT/SHR
- Slot2:3fish GPY/HAT/PUF/MOL/PLA/PAN/NOT
- Slot3:2fish GPY/HAT/PUF/MOL/PLA/PAN/NOT
- Slot4:2fish BLK/TGC
- Slot5:1fish COR/LOA
- FixedSlot:5fish NEO
+Stocking (16 fish, dealt at boot, never the same kind twice):
+ Slot1:3  Slot2:3  Slot3:2  Slot4:2  Slot5:1
+ Fixed:5 neons, the school at the back
+
+Visitors (not stocked; they come and go on their own)
+ VIS        call a random one now
+ VIS SEA    the seahorse
+ VIS OCT    the octopus
+ VIS OFF    send the current one away
 )");
 }
 
@@ -188,6 +190,14 @@ static void runCommand(char* line) {
     Serial.flush();
     delay(200);
     ESP.restart();
+  } else if (!strcasecmp(tok[0], "VIS")) {
+    // the visitors are on a timer, and the first one is ten seconds after boot;
+    // this is for looking at one without waiting out the interval
+    if (n >= 2 && !strcasecmp(tok[1], "OFF")) visitorsSummon(-1);
+    else if (n >= 2 && (!strcasecmp(tok[1], "OCT") || !strcasecmp(tok[1], "OCTOPUS"))) visitorsSummon(2);
+    else if (n >= 2 && (!strcasecmp(tok[1], "SEA") || !strcasecmp(tok[1], "SEAHORSE"))) visitorsSummon(1);
+    else visitorsSummon(0);
+    Serial.printf("VISITOR %s st=%d\n", visitorName(), visitorState());
   } else if (!strcasecmp(tok[0], "SHOW")) {
     showPlaces();
     // the visitors are not part of the stocking, so they get their own line

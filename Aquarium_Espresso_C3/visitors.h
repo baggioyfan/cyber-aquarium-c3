@@ -12,3 +12,7 @@ const char* visitorName();
 // For the console: 0 = away, 1 = coming in, 2 = working the water, 3 = leaving.
 int visitorState();
 float visitorWait();   // seconds until the next attempt, when away
+
+// Console only: bring one in now instead of waiting. -1 sends the current one
+// away, 0 picks at random, 1 is the seahorse, 2 the octopus.
+void visitorsSummon(int which);

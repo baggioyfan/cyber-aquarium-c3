@@ -48,11 +48,10 @@ static inline int kindH(uint8_t k) { return k == VK_OCTOPUS ? OCTOPUS_H : SEAHOR
 // as far as anything visible is concerned.
 static const float EDGE = 10.0f;
 
-static void spawn() {
+static void spawn(bool oct) {
   // The seahorse keeps lower and moves less; the octopus works a taller band
   // and can dart. Both get the middle water, clear of the surface and of the
   // planting, so neither reads as stuck to anything.
-  const bool oct = rndf(0.0f, 1.0f) < 0.45f;
   gV.kind = oct ? VK_OCTOPUS : VK_SEAHORSE;
   gV.state = ST_ENTER;
   gV.dir = rndf(0.0f, 1.0f) < 0.5f ? 1.0f : -1.0f;
@@ -81,6 +80,16 @@ const char* visitorName() {
 }
 
 int visitorState() { return (int)gV.state; }
+void visitorsSummon(int which) {
+  if (which < 0) {
+    gV.kind = VK_NONE;
+    gV.state = ST_OFF;
+    gV.t = 0.0f;
+    gWait = rndf(90.0f, 240.0f);
+    return;
+  }
+  spawn(which == 2 ? true : which == 1 ? false : rndf(0.0f, 1.0f) < 0.45f);
+}
 float visitorWait() { return gWait; }
 
 void visitorsStep(float dt) {
@@ -88,7 +97,7 @@ void visitorsStep(float dt) {
 
   if (gV.state == ST_OFF) {
     gWait -= dt;
-    if (gWait <= 0.0f) spawn();
+    if (gWait <= 0.0f) spawn(rndf(0.0f, 1.0f) < 0.45f);
     return;
   }
 
