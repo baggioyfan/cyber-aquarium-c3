@@ -46,6 +46,7 @@
 #include "plants.h"
 #include "clione.h"
 #include "critters.h"
+#include "visitors.h"
 #include "fastmath.h"
 #include <Preferences.h>
 
@@ -189,6 +190,8 @@ static void runCommand(char* line) {
     ESP.restart();
   } else if (!strcasecmp(tok[0], "SHOW")) {
     showPlaces();
+    // the visitors are not part of the stocking, so they get their own line
+    Serial.printf("VISITOR %s\n", visitorName());
   } else if (!strcasecmp(tok[0], "HELP")) {
     showHelp();
 #if FB_DUMP
@@ -371,6 +374,7 @@ void setup() {
   plantsInit();                // the floor bed: procedural, not a photo
   clioneInit();                // the sea angel: eight baked frames, no spine
   crittersInit();              // the shrimp and the crab, on the bed
+  visitorsInit();              // the seahorse and the octopus: they come and go
 
   uint32_t t0 = millis();
   if (!buildRigs()) {
@@ -450,6 +454,10 @@ void loop() {
   // but they are below every fish and the fish pass in front.
   crittersDraw();
 
+  // Rare visitors are big and pale, so they sit behind the fish: when one
+  // crosses the school the school is what you see first, which is right.
+  visitorsDraw();
+
   // the fish, the whole frame in one go: every fish is set up and drawn once
   renderBand(sim, 0, SCR_H, false);
   uint32_t m2 = micros();
@@ -478,6 +486,7 @@ void loop() {
   plantsStep(dt);
   clioneStep(dt);
   crittersStep(dt);
+  visitorsStep(dt);
   stepSim(sim, dt);
   uint32_t m4 = micros();
   accWait += m1 - m0;
