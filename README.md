@@ -94,9 +94,11 @@ SuperMini 没有自动下载电路，如果报 `Failed to connect`：**按住 BO
 | 改动 | 位置 | 原因 |
 |---|---|---|
 | **删掉 6 种灰调的鱼**（黑裙、鼠鱼、大和藻虾、银燕、玻璃猫、帆鳍玛丽） | `fish_art.cpp`、`rig.cpp`、`sim.cpp` | 24px 下它们的照片抠图在纯黑底上只剩灰糊，看不出是鱼。剩下 12 种：霓虹、5 个品系孔雀、小丑鳅、河豚、月光、斑马、火鳞、EBI 幼鱼 |
-| **加一只海天使**（Clione limacina，48px，8 帧） | `clione.cpp`、`clione_art.h`、`tools/make_clione.py` | 它不是鱼，没有脊骨也没有尾鳍，走不了条带渲染，所以单独一条路径：按翅拍时钟贴 8 帧位图 |
+| **加一只海天使**（Clione limacina，40px，8 帧） | `clione.cpp`、`clione_art.h`、`tools/make_clione.py` | 它不是鱼，没有脊骨也没有尾鳍，走不了条带渲染，所以单独一条路径：按翅拍时钟贴 8 帧位图 |
 
-海天使的素材来自 [mochimochi-man/Aquarium_Clione_ESP32](https://github.com/mochimochi-man/Aquarium_Clione_ESP32)（MIT）：8 帧 96×96，`make_clione.py` 做 2×2 均值降采样到 48×48（颜色按 alpha 加权，否则边缘发黑），alpha 乘 2.2 —— 原素材翅膀只有 3~10（满分 32），在黑底上根本看不见。绘制顺序在背景水草之后、所有鱼之前，每帧只碰 ~450 个不透明像素。
+海天使的素材来自 [mochimochi-man/Aquarium_Clione_ESP32](https://github.com/mochimochi-man/Aquarium_Clione_ESP32)（MIT）：8 帧 96×96，`make_clione.py` 按覆盖率精确面积平均降到 40×40（颜色按 alpha 加权，否则边缘发黑），alpha 乘 2.2 —— 原素材翅膀只有 3~10（满分 32），在黑底上根本看不见。绘制顺序在背景水草之后、所有鱼之前，每帧只碰 ~340 个不透明像素。
+
+尺寸改过一次：先做 48px，上机后在一缸 24~32px 的鱼旁边像个手掌大的东西，遂降到 40px。降采样因此从硬编码的 2×2 换成通用的面积平均（96→40 不是整数比），flash 也从 54KB 降到 37.5KB。
 
 ## 可能遇到的问题
 
