@@ -88,18 +88,18 @@ def emit(frames, path):
         "static const uint16_t CLIONE_RGB[CLIONE_FRAMES][CLIONE_W * CLIONE_H] PROGMEM = {",
     ]
     for c in frames:
+        lines.append("  {")
         for i in range(0, n, 24):
-            lines.append("  " + ",".join("%d" % v for v in c[0][i:i + 24]) + ",")
-        lines.append("}, {")
-    lines.pop()
+            lines.append("    " + ",".join("%d" % v for v in c[0][i:i + 24]) + ",")
+        lines.append("  },")
     lines.append("};")
     lines.append("")
     lines.append("static const uint8_t CLIONE_ALPHA[CLIONE_FRAMES][CLIONE_W * CLIONE_H] PROGMEM = {")
     for c in frames:
+        lines.append("  {")
         for i in range(0, n, 32):
-            lines.append("  " + ",".join("%d" % v for v in c[1][i:i + 32]) + ",")
-        lines.append("}, {")
-    lines.pop()
+            lines.append("    " + ",".join("%d" % v for v in c[1][i:i + 32]) + ",")
+        lines.append("  },")
     lines.append("};")
     lines.append("")
     lines.append("#endif // PIXAQ_CLIONE_ART_H")

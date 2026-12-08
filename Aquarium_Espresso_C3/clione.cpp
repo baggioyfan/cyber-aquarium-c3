@@ -31,7 +31,7 @@ static void retarget() {
 void clioneInit() {
   gX = rndf(CL_X0, CL_X1);
   gY = rndf(CL_TOP, CL_BOT);
-  gBeat = rndf(0.0f, CLIONE_FRAMES);           // start mid-stroke, not at frame 0
+  gBeat = rndf(0.0f, 1.0f);                    // start mid-stroke, not at frame 0
   retarget();
 }
 
@@ -55,12 +55,14 @@ void clioneStep(float dt) {
   const float want = (d > 24.0f) ? CL_BEAT_MAX : CL_BEAT_HZ;
   gRate += (want - gRate) * fminf(1.0f, dt * 0.8f);
   gBeat += gRate * dt;
-  // keep the argument small: 8 frames, so wrap at a whole number of cycles
-  if (gBeat > CLIONE_FRAMES * 64.0f) gBeat -= CLIONE_FRAMES * 64.0f;
+  // gBeat counts wingbeat cycles, so the frame index is cycles * 8. Wrapping
+  // the cycle count (not the frame index) keeps the argument small and the
+  // stroke continuous across the wrap.
+  if (gBeat >= 64.0f) gBeat -= 64.0f;
 }
 
 void clioneDraw() {
-  int fr = (int)gBeat % CLIONE_FRAMES;
+  int fr = (int)(gBeat * CLIONE_FRAMES) % CLIONE_FRAMES;
   if (fr < 0) fr += CLIONE_FRAMES;
 
   const int ox = (int)lroundf(gX), oy = (int)lroundf(gY);
