@@ -191,7 +191,8 @@ static void runCommand(char* line) {
   } else if (!strcasecmp(tok[0], "SHOW")) {
     showPlaces();
     // the visitors are not part of the stocking, so they get their own line
-    Serial.printf("VISITOR %s\n", visitorName());
+    Serial.printf("VISITOR %s st=%d wait=%.1f\n",
+                  visitorName(), visitorState(), visitorWait());
   } else if (!strcasecmp(tok[0], "HELP")) {
     showHelp();
 #if FB_DUMP

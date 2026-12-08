@@ -80,6 +80,9 @@ const char* visitorName() {
        : gV.kind == VK_SEAHORSE ? "seahorse" : "-";
 }
 
+int visitorState() { return (int)gV.state; }
+float visitorWait() { return gWait; }
+
 void visitorsStep(float dt) {
   const int W = kindW(gV.kind);
 

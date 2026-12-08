@@ -8,3 +8,7 @@ void visitorsDraw();
 
 // True while something is in the water, so the console can say what.
 const char* visitorName();
+
+// For the console: 0 = away, 1 = coming in, 2 = working the water, 3 = leaving.
+int visitorState();
+float visitorWait();   // seconds until the next attempt, when away
