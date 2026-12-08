@@ -89,6 +89,15 @@ SuperMini 没有自动下载电路，如果报 `Failed to connect`：**按住 BO
 
 顺带：删掉背景图后 flash 占用大幅下降，4MB 板子从"刚好"变成宽裕。
 
+## 后来改的两处美术
+
+| 改动 | 位置 | 原因 |
+|---|---|---|
+| **删掉 6 种灰调的鱼**（黑裙、鼠鱼、大和藻虾、银燕、玻璃猫、帆鳍玛丽） | `fish_art.cpp`、`rig.cpp`、`sim.cpp` | 24px 下它们的照片抠图在纯黑底上只剩灰糊，看不出是鱼。剩下 12 种：霓虹、5 个品系孔雀、小丑鳅、河豚、月光、斑马、火鳞、EBI 幼鱼 |
+| **加一只海天使**（Clione limacina，48px，8 帧） | `clione.cpp`、`clione_art.h`、`tools/make_clione.py` | 它不是鱼，没有脊骨也没有尾鳍，走不了条带渲染，所以单独一条路径：按翅拍时钟贴 8 帧位图 |
+
+海天使的素材来自 [mochimochi-man/Aquarium_Clione_ESP32](https://github.com/mochimochi-man/Aquarium_Clione_ESP32)（MIT）：8 帧 96×96，`make_clione.py` 做 2×2 均值降采样到 48×48（颜色按 alpha 加权，否则边缘发黑），alpha 乘 2.2 —— 原素材翅膀只有 3~10（满分 32），在黑底上根本看不见。绘制顺序在背景水草之后、所有鱼之前，每帧只碰 ~450 个不透明像素。
+
 ## 可能遇到的问题
 
 **画面偏移、底部有一条残影** —— 部分 240×240 的 ST7789 面板有 80 行显存偏移。改 `lgfx_setup.h`：
