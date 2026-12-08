@@ -1569,9 +1569,16 @@ static void stepTranslucentShoal(Sim& sim, float dt) {
 }
 
 // Crowd separation. The browser build has none - with 8 tetras on one orbit it
-// never needed it, but 20 of them stack into a single blob. Neighbours inside
-// roughly one body length push each other apart, vertically a little less so
-// the school keeps its flat shape.
+// never needed it, but 20 of them stack into a single blob.
+//
+// The first pass used a circle of (W_a + W_b) * 0.45, which is wrong in both
+// directions for a fish on screen: broadside a fish is 24 px across and 13 px
+// up, so a circle that size lets two of them lie half inside each other along
+// the tank and shoves them apart across it, where there was no overlap to
+// begin with. Normalising by an ellipse through the two half-bodies fixes both
+// ends at once, and pushing along the ellipse normal (not along the line
+// between them) means a level pair slides apart instead of one riding over the
+// other.
 static void stepSeparation(Sim& sim) {
   const float STRENGTH = 26.0f;      // px/s at contact
   for (int i = 0; i < sim.n; i++) { sim.fish[i].sepX = 0; sim.fish[i].sepY = 0; }
@@ -1579,15 +1586,23 @@ static void stepSeparation(Sim& sim) {
     Fish& a = sim.fish[i];
     for (int j = i + 1; j < sim.n; j++) {
       Fish& b = sim.fish[j];
-      float dx = b.x - a.x, dy = b.y - a.y;
-      float R = (a.cfg->W + b.cfg->W) * 0.45f;
-      float d2 = dx * dx + dy * dy;
-      if (d2 >= R * R || d2 < 1e-4f) continue;
-      float d = sqrtf(d2);
-      float push = (1 - d / R) * STRENGTH;
-      float ux = dx / d, uy = dy / d;
-      a.sepX -= ux * push;  a.sepY -= uy * push * 0.7f;
-      b.sepX += ux * push;  b.sepY += uy * push * 0.7f;
+      const float dx = b.x - a.x, dy = b.y - a.y;
+      // 0.56 of the summed half-widths, so two fish touch slightly inside their
+      // own silhouettes rather than at the tips of the fins; 0.9 of the summed
+      // half-heights, because a fish's body is wider than it is deep.
+      const float rx = (a.cfg->W + b.cfg->W) * 0.28f;
+      const float ry = (a.cfg->H + b.cfg->H) * 0.45f;
+      const float nx = dx / rx, ny = dy / ry;
+      const float q2 = nx * nx + ny * ny;
+      if (q2 >= 1.0f || q2 < 1e-4f) continue;
+      const float push = (1.0f - sqrtf(q2)) * STRENGTH;
+      float gx = dx / (rx * rx), gy = dy / (ry * ry);
+      const float gl = sqrtf(gx * gx + gy * gy);
+      if (gl < 1e-6f) continue;
+      gx /= gl; gy /= gl;
+      // still a little less across than along: the school keeps its flat shape
+      a.sepX -= gx * push;  a.sepY -= gy * push * 0.75f;
+      b.sepX += gx * push;  b.sepY += gy * push * 0.75f;
     }
   }
 }

@@ -2,6 +2,7 @@
 #include "plants.h"
 #include "gfx.h"
 #include "fastmath.h"
+#include "scenery.h"
 #include <string.h>
 
 // ---------------------------------------------------------------------------
@@ -87,6 +88,11 @@ void plantsDraw(int y0, int y1) {
     gDirtyLo[y] = FB_W;              // backdrop, not content
     gDirtyHi[y] = 0;
   }
+
+  // What stands on the bed goes down before the blades do, so the bed grows up
+  // in front of it. It has to be here rather than in renderBack: the clear
+  // above would take it straight back off.
+  sceneryDraw(top, bot);
 
   const float tSway = gT * 1.5f;
   for (int i = 0; i < N_BLADE; i++) {

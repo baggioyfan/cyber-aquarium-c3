@@ -137,6 +137,7 @@ Visitors (not stocked; they come and go on their own)
  VIS        call a random one now
  VIS SEA    the seahorse
  VIS OCT    the octopus
+ VIS JEL    the jellyfish
  VIS OFF    send the current one away
 )");
 }
@@ -195,6 +196,8 @@ static void runCommand(char* line) {
     // this is for looking at one without waiting out the interval
     if (n >= 2 && !strcasecmp(tok[1], "OFF")) visitorsSummon(-1);
     else if (n >= 2 && (!strcasecmp(tok[1], "OCT") || !strcasecmp(tok[1], "OCTOPUS"))) visitorsSummon(2);
+    else if (n >= 2 && (!strcasecmp(tok[1], "JEL") || !strcasecmp(tok[1], "JELLY")
+                        || !strcasecmp(tok[1], "JELLYFISH"))) visitorsSummon(3);
     else if (n >= 2 && (!strcasecmp(tok[1], "SEA") || !strcasecmp(tok[1], "SEAHORSE"))) visitorsSummon(1);
     else visitorsSummon(0);
     Serial.printf("VISITOR %s st=%d\n", visitorName(), visitorState());

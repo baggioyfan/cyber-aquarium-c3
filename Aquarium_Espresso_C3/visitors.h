@@ -1,7 +1,7 @@
 #pragma once
 
-// The two that are not stocked. Neither is one of the sixteen fish, neither
-// takes a place in the school, and neither is in the tank most of the time.
+// The three that are not stocked. None is one of the sixteen fish, none takes a
+// place in the school, and none is in the tank most of the time.
 void visitorsInit();
 void visitorsStep(float dt);
 void visitorsDraw();
@@ -14,5 +14,5 @@ int visitorState();
 float visitorWait();   // seconds until the next attempt, when away
 
 // Console only: bring one in now instead of waiting. -1 sends the current one
-// away, 0 picks at random, 1 is the seahorse, 2 the octopus.
+// away, 0 picks at random, 1 is the seahorse, 2 the octopus, 3 the jellyfish.
 void visitorsSummon(int which);
