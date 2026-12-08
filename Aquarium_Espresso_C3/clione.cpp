@@ -5,8 +5,8 @@
 
 // The band it keeps to. Sea angels are pelagic, so there is no floor to graze
 // and no surface to hang under; this is just the open middle of the tank, where
-// a 48px pale shape neither crowds the top water nor sits on the planting.
-static const float CL_TOP = 46.0f, CL_BOT = 176.0f;
+// a 40px pale shape neither crowds the top water nor sits on the planting.
+static const float CL_TOP = 50.0f, CL_BOT = 178.0f;
 static const float CL_X0 = 12.0f, CL_X1 = FB_W - 12.0f - CLIONE_W;
 static const float CL_SPEED = 6.5f;            // px/s, a drift not a swim
 static const float CL_BEAT_HZ = 0.85f;         // wingbeats per second at rest

@@ -9,9 +9,11 @@
 // the strip renderer at all - it is eight baked frames blitted straight into the
 // framebuffer (clione_art.h), picked by the wing clock.
 //
-// At 48px it is four times the area of the biggest fish sprite and the one
-// thing in the tank that is not a photograph, which is why it is given the far
-// water and left to drift on its own: a second one would read as a swarm.
+// At 40px it still covers about twice the area of the biggest fish sprite, and
+// it is the one thing in the tank that is not a photograph, which is why it is
+// given the far water and left to drift on its own: a second one would read as
+// a swarm. 48px was tried first and read as a hand-sized animal beside 24px
+// fish; 40 sits just above the puffer and stops there.
 // ---------------------------------------------------------------------------
 #include <Arduino.h>
 
