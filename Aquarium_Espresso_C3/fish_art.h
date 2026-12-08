@@ -19,15 +19,9 @@ extern const RGBA8 GUPPY2_ART[];    // 24 x 12
 extern const RGBA8 GUPPY3_ART[];    // 24 x 12
 extern const RGBA8 GUPPY4_ART[];    // 24 x 10
 extern const RGBA8 GUPPY5_ART[];    // 24 x 13
-extern const RGBA8 BLACK_ART[];     // 24 x 14
-extern const RGBA8 CORY_ART[];      // 24 x 14
-extern const RGBA8 SHRIMP_ART[];    // 24 x 8, body only - see make_fish.py
 extern const RGBA8 EBIFRY_ART[];    // 24 x 9, the one that is not a photo
-extern const RGBA8 HATCHET_ART[];   // 24 x 11
-extern const RGBA8 TRANSLUCENT_ART[]; // 32 x 12, outline traced by hand
 extern const RGBA8 LOACH_ART[];     // 28 x 12
 extern const RGBA8 PUFFER_ART[];    // 24 x 9
-extern const RGBA8 MOLLY_ART[];     // 32 x 18
 extern const RGBA8 PLATY_ART[];     // 24 x 13
 extern const RGBA8 PANCHAX_ART[];   // 32 x 10
 extern const RGBA8 NOTHO_ART[];     // 24 x 11

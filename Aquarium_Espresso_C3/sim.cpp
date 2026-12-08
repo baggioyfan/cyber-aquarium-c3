@@ -153,15 +153,16 @@ int fishCodeParse(const char* s) {
   return -1;
 }
 
-// the kind a code stands for; guppies and ebi-fry are drawn from the strains
+// The kind a code stands for; guppies and ebi-fry are drawn from the strains.
+// The codes of the six species that were cut (SHR, HAT, MOL, BLK, TGC, COR) are
+// still in the enum and still parse, so a value left over in NVS from an older
+// build does not silently become some other fish: they just resolve to nothing
+// and the place falls back to the guppies.
 static const SpeciesCfg* cfgForCode(uint8_t c) {
   switch (c) {
-    case FC_NEO: return &NEON;        case FC_SHR: return &YAMATO;
-    case FC_HAT: return &HATCHET;     case FC_PUF: return &PUFFER;
-    case FC_MOL: return &SAILFIN;     case FC_PLA: return &PLATY;
-    case FC_PAN: return &PANCHAX;     case FC_NOT: return &NOTHO;
-    case FC_BLK: return &BLACKTETRA;  case FC_TGC: return &TRANSLUCENT;
-    case FC_COR: return &CORYDORAS;   case FC_LOA: return &CLOWNLOACH;
+    case FC_NEO: return &NEON;        case FC_PUF: return &PUFFER;
+    case FC_PLA: return &PLATY;       case FC_PAN: return &PANCHAX;
+    case FC_NOT: return &NOTHO;       case FC_LOA: return &CLOWNLOACH;
     default:     return nullptr;
   }
 }
@@ -180,25 +181,29 @@ void makeSim(Sim& sim) {
     for (int p = 0; p < N_PLACES; p++) if (pc[p] == c) return true;
     return false;
   };
-  // the neons' five: more neons, the shrimp, or one of the six, all alike
-  static const uint8_t MATE8[8] = { FC_NEO, FC_SHR, FC_HAT, FC_PUF, FC_MOL, FC_PLA, FC_PAN, FC_NOT };
-  // the guppies' places: guppies at twice the odds, or one of the six
-  static const uint8_t G8[8] = { FC_GPY, FC_GPY, FC_HAT, FC_PUF, FC_MOL, FC_PLA, FC_PAN, FC_NOT };
-  if (pc[0] == FC_RND) { uint8_t c; do c = MATE8[pick(8)]; while (used(c)); pc[0] = c; }
+  // the neons' three: more neons, or one of the four
+  static const uint8_t MATE5[5] = { FC_NEO, FC_PUF, FC_PLA, FC_PAN, FC_NOT };
+  // the guppies' places: guppies at twice the odds, or one of the four
+  static const uint8_t G6[6] = { FC_GPY, FC_GPY, FC_PUF, FC_PLA, FC_PAN, FC_NOT };
+  if (pc[0] == FC_RND) { uint8_t c; do c = MATE5[pick(5)]; while (used(c)); pc[0] = c; }
   if (pc[1] == FC_RND) {
     if (rnd01() < GAG_CHANCE && !used(FC_EBI)) pc[1] = FC_EBI;
-    else { uint8_t c; do c = G8[pick(8)]; while (used(c)); pc[1] = c; }
+    else { uint8_t c; do c = G6[pick(6)]; while (used(c)); pc[1] = c; }
   }
-  if (pc[2] == FC_RND) { uint8_t c; do c = G8[pick(8)]; while (used(c)); pc[2] = c; }
-  if (pc[3] == FC_RND) pc[3] = (rnd01() < 0.5f) ? FC_BLK : FC_TGC;
-  if (pc[4] == FC_RND) pc[4] = (rnd01() < 0.5f) ? FC_COR : FC_LOA;
+  if (pc[2] == FC_RND) { uint8_t c; do c = G6[pick(6)]; while (used(c)); pc[2] = c; }
+  // The lower water. The loach always has the bottom place; the one above it
+  // takes whichever of the four the upper places did not use - three places can
+  // claim at most three of them, so this always finds one.
+  static const uint8_t MID4[4] = { FC_PUF, FC_PLA, FC_PAN, FC_NOT };
+  if (pc[3] == FC_RND) { uint8_t c; do c = MID4[pick(4)]; while (used(c)); pc[3] = c; }
+  if (pc[4] == FC_RND) pc[4] = FC_LOA;
 #if TEST_HATCHET_JUMP
   pc[0] = FC_HAT; pc[2] = FC_HAT;
 #endif
   sim.ebiDay = used(FC_EBI);
 
   sim.tgcX = sim.tgcTx = rnd(80, 240);
-  sim.tgcY = sim.tgcTy = rnd(TRANSLUCENT.yLo + 14, TRANSLUCENT.yHi - 14);
+  sim.tgcY = sim.tgcTy = rnd(TGC_LO + 14, TGC_HI - 14);
   sim.tgcDir = rnd01() < 0.5f ? -1.0f : 1.0f;
   sim.tgcT = rnd(10, 30);
   sim.tgcHold = rnd(TGC_HOLD_MIN, TGC_HOLD_MAX);
@@ -286,11 +291,6 @@ void makeSim(Sim& sim) {
     }
   }
   sim.n = i;
-#if DEBUG_ONE_MOLLY
-  // debug: the tank holds one sailfin molly and nothing else
-  makeFish(sim.fish[0], &SAILFIN, false, -1, 0, 0);
-  sim.n = 1;
-#endif
   Serial.printf("%d fish: %d neons | 1: %d %s%s | 2: %d %s%s | 3: %d card + %d %s%s"
                 " | 4: %d %s%s | 5: %d %s%s\n",
                 sim.n, N_NEON,
@@ -1258,7 +1258,7 @@ static void stepFish(Sim& sim, Fish& f, float dt) {
       }
     }
   }
-#if DEBUG_ONE_MOLLY
+#if DEBUG_TURN_TEST
   // turn test: every couple of seconds the target goes behind it
   if (!busy) {
     static float dbgT = 0;
@@ -1552,7 +1552,7 @@ static void stepTranslucentShoal(Sim& sim, float dt) {
   if (sim.tgcT <= 0) {
     sim.tgcT = rnd(15, 45);
     sim.tgcTx = clampf(sim.tgcX + sim.tgcDir * rnd(0, 90), 70, 250);
-    sim.tgcTy = rnd(TRANSLUCENT.yLo + 14, TRANSLUCENT.yHi - 14);
+    sim.tgcTy = rnd(TGC_LO + 14, TGC_HI - 14);
   }
   float dx = sim.tgcTx - sim.tgcX, dy = sim.tgcTy - sim.tgcY;
   float d = sqrtf(dx * dx + dy * dy);

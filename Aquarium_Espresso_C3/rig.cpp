@@ -10,22 +10,19 @@
 // sim.h. Neighbouring bands overlap a little on purpose.
 //
 //   guppy        30 .. 118   upper to middle
-//   black tetra  84 .. 142   middle, and it barely leaves it
 //   neon tetra  100 .. 185   middle to lower
-//   amano shrimp 188 .. 207  the sand, a shade nearer than the corydoras
-//   corydoras   188 .. 205   on the sand
 //
-// and the second eight:
+// and the second block, now five:
 //
-//   hatchetfish      30 ..  48   right under the surface
 //   striped panchax  30 ..  72   top water
 //   green puffer     30 .. 130   upper to middle
-//   sailfin molly    30 .. 140   upper to middle, like the guppies
 //   platy            30 .. 185   anywhere
-//   translucent glass catfish
-//                   100 .. 175   middle to lower
 //   nothobranchius  100 .. 185   middle to lower
 //   clown loach     180 .. 205   the bottom
+//
+// (The black tetra, corydoras, Amano shrimp, silver hatchet, glass catfish and
+// sailfin molly used to fill the rest. They were cut: at this sprite size their
+// desaturated mattings read as grey smudges against black, not as fish.)
 //
 // ---------------------------------------------------------------------------
 // Sizes come from each photo's own aspect ratio (tools/make_fish.py prints
@@ -51,60 +48,6 @@ const SpeciesCfg GUPPY_STRAINS[5] = {
     { 0, 0.18f, 0.60f, 1.4f, 2.8f }, 15.6f, 0.55f, 0.0f, 30.0f, 118.0f, 0.38f, 3, GUPPY4_ART },
   { SP_GUPPY, "GUPPY", 1, 4.5f, 24, 13, 24.0f / 4, 9.0f, 2.4f, 2.3f,
     { 0, 0.18f, 0.60f, 1.4f, 2.8f }, 15.3f, 0.55f, 0.0f, 30.0f, 118.0f, 0.38f, 4, GUPPY5_ART },
-};
-
-// Gymnocorymbus ternetzi. Deep, laterally flattened body with a big black
-// anal-fin skirt. In a group of three - well under the shoal size the species
-// wants - they do not shoal; they hang in mid-water, hold station for long
-// stretches and only drift a short way between stops.
-const SpeciesCfg BLACKTETRA = {
-  SP_BLACK, "BLACK TETRA", 3, 5.0f,
-  24, 14, 24.0f / 4,
-  9.0f, 2.0f, 1.6f,
-  { 0, 0.08f, 0.25f, 0.65f, 1.50f },       // stiffer than the others
-  18.1f, 0.35f, 70.0f, 84.0f, 142.0f, 0.30f, 0, BLACK_ART,
-};
-
-// Armoured catfish: works the substrate in short scoots with long pauses, and
-// every minute or two bolts to the surface for a gulp of air (it breathes
-// through its gut) before settling quietly back down. baseSpeed is the dash
-// speed - the crawl comes from a very low effort, so both extremes fit in one
-// scale.
-const SpeciesCfg CORYDORAS = {
-  SP_CORY, "CORYDORAS", 2, 5.0f,
-  24, 14, 24.0f / 4,
-  26.0f, 3.0f, 2.6f,
-  { 0, 0.12f, 0.35f, 0.80f, 1.50f },
-  17.7f, 0.25f, 90.0f, 188.0f, 205.0f, 0.25f, 0, CORY_ART,
-};
-
-// Caridina multidentata. Not a fish at all, and it is the one thing in the tank
-// that mostly is not swimming: an Amano spends its day walking over the
-// substrate and the hardscape picking algae off it with its front claws, in
-// short scoots with long stops, and only pushes off and swims - level, on its
-// pleopods, not on a tail - when it wants to be somewhere else. Startle it and
-// it does the one thing that makes a shrimp unmistakable: flicks its abdomen
-// and shoots *backwards*.
-//
-// Females reach 5-6cm and males 3.5-4.5cm. This one is sized as a male rather
-// than a female: a shrimp is not the thing you are meant to be looking at, and
-// at female size it read as a pale object sitting on the photograph rather than
-// as something living on the sand. It is also baked translucent, because that
-// is what the animal is.
-//
-// The body is nearly rigid - almost all of a shrimp's flex is in the abdomen
-// and only during that escape flick - so A[] is a fraction of what a tetra gets
-// and the tail beat is really the swimmerets ticking over.
-//
-// The sprite is the body only. Its antennae are as long as it is and would
-// have eaten a fifth of the sprite width for two hairs that disappear at this
-// size, so they are cropped out of the bake and drawn in renderer.cpp instead.
-const SpeciesCfg YAMATO = {
-  SP_SHRIMP, "AMANO SHRIMP", 5, 4.0f,
-  24, 8, 24.0f / 4,
-  16.0f, 3.6f, 5.0f,
-  { 0, 0.05f, 0.12f, 0.30f, 0.62f },
-  19.7f, 0.10f, 60.0f, 188.0f, 207.0f, 0.18f, 0, SHRIMP_ART,
 };
 
 // Once per boot, every guppy in the tank becomes this and stays that way. It
@@ -150,35 +93,6 @@ SpeciesCfg CARDFISH = {
 // How many of each go in, and when, is the stocking in sim.h/makeSim(); the
 // `count` here is not read for these.
 
-// Gasteropelecus sternicla. Lives right under the surface - its straight back
-// against the film, keel hanging below - and cruises along it. Now and then it
-// goes down a little way and comes back up, and now and then it jumps: they
-// "clear several metres in a single jump", and in a tank without a lid that is
-// the last you see of it. Deep keel, stiff body: small A[].
-const SpeciesCfg HATCHET = {
-  SP_HATCHET, "SILVER HATCHET", 4, 5.0f,
-  24, 11, 24.0f / 4,
-  11.0f, 2.2f, 2.6f,
-  { 0, 0.06f, 0.18f, 0.50f, 1.20f },       // stiffer than the others
-  16.9f, 0.20f, 0.0f, 30.0f, 48.0f, 0.20f, 0, HATCHET_ART,
-};
-
-// Translucent glass catfish, Kryptopterus bicirrhis as the trade has it (the
-// fish actually sold under the name is now thought to be K. vitreolus). Not to
-// be confused with the other fish sold as "glass catfish". It does not go to
-// the bottom like other catfish: it lives "in mid-water, in a shoal, swimming
-// with a wriggle of the body", and by day it hardly moves. Here the shoal
-// hangs in the middle to lower water all facing one way, and turns together.
-// baseSpeed is low because it is mostly holding station; the shoal itself
-// moves (sim.cpp).
-const SpeciesCfg TRANSLUCENT = {
-  SP_TRANSLUCENT, "TRANSLUCENT GLASS CATFISH", 6, 7.0f,
-  32, 12, 32.0f / 4,
-  9.0f, 1.8f, 3.2f,
-  { 0, 0.10f, 0.35f, 0.80f, 1.60f },
-  26.3f, 0.25f, 0.0f, 100.0f, 175.0f, 0.20f, 0, TRANSLUCENT_ART,
-};
-
 // Chromobotia macracanthus, a juvenile. A shoaling bottom-dweller that forages
 // along the substrate in a group, and is known for its oddities: it lies on
 // its side on the bottom "appearing dead", and runs up and down a corner of
@@ -200,17 +114,6 @@ const SpeciesCfg PUFFER = {
   8.0f, 3.2f, 2.0f,
   { 0, 0.04f, 0.12f, 0.50f, 1.40f },
   18.0f, 0.30f, 0.0f, 30.0f, 130.0f, 0.30f, 0, PUFFER_ART,
-};
-
-// Poecilia latipinna, a male. Guppy behaviour; the sail is what is special,
-// and it is not a fixed part of the picture: laid flat along the back while it
-// is going fast, raised when it slows and comes round (renderer.cpp).
-const SpeciesCfg SAILFIN = {
-  SP_MOLLY, "SAILFIN MOLLY", 1, 8.0f,
-  32, 18, 32.0f / 4,
-  9.5f, 2.0f, 2.0f,
-  { 0, 0.16f, 0.50f, 1.20f, 2.40f },
-  24.7f, 0.45f, 0.0f, 30.0f, 140.0f, 0.35f, 0, MOLLY_ART,
 };
 
 // Xiphophorus maculatus. Guppy behaviour, but it uses the whole height of the
@@ -245,16 +148,16 @@ const SpeciesCfg NOTHO = {
 };
 
 const SpeciesCfg* const NEW_SPECIES[N_NEWSP] = {
-  &HATCHET, &TRANSLUCENT, &CLOWNLOACH, &PUFFER, &SAILFIN, &PLATY, &PANCHAX, &NOTHO,
+  &CLOWNLOACH, &PUFFER, &PLATY, &PANCHAX, &NOTHO,
 };
 
 Rig RIGS[N_RIGS];
 
 // Per-pixel sprite fetches out of flash thrash the C3's small data cache, so
-// the art is copied into RAM once at boot (about 21KB - the heap has room).
+// the art is copied into RAM once at boot (about 13KB - the heap has room).
 static RGBA8* sArtRam = nullptr;
 bool allocArtRam() {
-  const size_t bytes = (size_t)(5252 + 32) * sizeof(RGBA8);
+  const size_t bytes = (size_t)(3164 + 32) * sizeof(RGBA8);
   sArtRam = (RGBA8*)heap_caps_malloc(bytes, MALLOC_CAP_INTERNAL);
   return sArtRam != nullptr;
 }
@@ -271,15 +174,12 @@ bool buildRigs() {
     RIGS[i + 1].cfg = &GUPPY_STRAINS[i];
     RIGS[i + 1].spr = GUPPY_STRAINS[i].art;
   }
-  RIGS[6].cfg = &BLACKTETRA;  RIGS[6].spr = BLACKTETRA.art;
-  RIGS[7].cfg = &CORYDORAS;   RIGS[7].spr = CORYDORAS.art;
-  RIGS[8].cfg = &YAMATO;      RIGS[8].spr = YAMATO.art;
-  RIGS[9].cfg = &EBIFRY;      RIGS[9].spr = EBIFRY.art;
+  RIGS[6].cfg = &EBIFRY;      RIGS[6].spr = EBIFRY.art;
   // C3 build: no SD card, so CARDFISH.art stays nullptr and no card is stocked
-  RIGS[10].cfg = &CARDFISH;   RIGS[10].spr = CARDFISH.art;
+  RIGS[7].cfg = &CARDFISH;    RIGS[7].spr = CARDFISH.art;
   for (int i = 0; i < N_NEWSP; i++) {
-    RIGS[11 + i].cfg = NEW_SPECIES[i];
-    RIGS[11 + i].spr = NEW_SPECIES[i]->art;
+    RIGS[8 + i].cfg = NEW_SPECIES[i];
+    RIGS[8 + i].spr = NEW_SPECIES[i]->art;
   }
   if (sArtRam) {
     size_t off = 0;                    // in RGBA8 elements, not bytes

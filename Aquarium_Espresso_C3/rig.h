@@ -47,28 +47,25 @@ struct Rig {
 
 extern const SpeciesCfg NEON;
 extern const SpeciesCfg GUPPY_STRAINS[5];
-extern const SpeciesCfg BLACKTETRA;
-extern const SpeciesCfg CORYDORAS;
-extern const SpeciesCfg YAMATO;
 extern const SpeciesCfg EBIFRY;
-extern const SpeciesCfg HATCHET;
-extern const SpeciesCfg TRANSLUCENT;
 extern const SpeciesCfg CLOWNLOACH;
 extern const SpeciesCfg PUFFER;
-extern const SpeciesCfg SAILFIN;
 extern const SpeciesCfg PLATY;
 extern const SpeciesCfg PANCHAX;
 extern const SpeciesCfg NOTHO;
-// the eight that came second, in one list so stocking can walk it
-static const int N_NEWSP = 8;
+// The ones that came second, in one list so stocking can walk it. It used to
+// also hold the hatchetfish and the glass catfish, and the first block the
+// black tetra, the corydoras, the Amano shrimp and the sailfin molly; those six
+// were removed because at 24px on a black background their photo-mattes read as
+// grey smudges rather than as fish. See git history for the sprites.
+static const int N_NEWSP = 5;
 extern const SpeciesCfg* const NEW_SPECIES[N_NEWSP];
 // Not const: how many there are and what they look like would be decided at
 // boot by what is on the SD card - but the C3 build has no card reader, so
 // this stays count 0 / art nullptr and nothing is stocked from it.
 extern SpeciesCfg CARDFISH;
-static const int N_RIGS = 19;         // five species, five guppy strains, gag,
-                                      // whatever is on the SD card, and the
-                                      // second eight
+static const int N_RIGS = 13;         // neon, five guppy strains, gag, whatever
+                                      // is on the SD card, and the second five
 
 extern Rig RIGS[N_RIGS];
 

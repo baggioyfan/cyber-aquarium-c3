@@ -204,19 +204,23 @@ static const int N_SCHOOLS = 2;
 // watch:
 //
 //   10 neon tetras       always
-//    5 of one of         neon tetras (joining the shoals), Amano shrimp,
-//                        silver hatchet, green puffer, sailfin molly, platy,
-//                        striped panchax, nothobranchius (equal odds)
+//    5 of one of         neon tetras (joining the shoals), green puffer,
+//                        platy, striped panchax, nothobranchius (equal odds)
 //    5 of one of         guppies (twice the odds of each other kind), or one
-//                        of the six fish above; and on about one boot in
-//                        twenty, guppies that are ebi-fry
+//                        of the four above; and on about one boot in twenty,
+//                        guppies that are ebi-fry
 //    3 of one of         the same choice, dealt separately - but the fish
 //                        from the SD card, when there is one, take these
 //                        places first
-//    3 of one of         black tetras, translucent glass catfish (even odds)
-//    2 of one of         corydoras, clown loaches (even odds)
+//    3 of one of         whichever of the four the places above left
+//    2 of                clown loaches, always
 //
 // No kind is dealt to more than one of these places.
+//
+// (This used to be wider: the six species with a pale, low-contrast matte -
+// black tetra, corydoras, Amano shrimp, silver hatchet, glass catfish, sailfin
+// molly - filled three of the places between them. They read as grey smudges
+// on the black backdrop at 24px, so they went.)
 //
 // So the stocking is a runtime number (`Sim::n`) and this is only the size of
 // the array.
@@ -233,8 +237,14 @@ static const float SCARE_MEAN = 8.0f;
 static const float SCARE_MEAN = 1500.0f;
 #endif
 
-// Debug build: one sailfin molly alone in the tank. 0 for normal use.
-#define DEBUG_ONE_MOLLY 0
+// Debug build: every couple of seconds a fish's steering target is thrown
+// behind it, to watch it come about. 0 for normal use.
+#define DEBUG_TURN_TEST 0
+
+// Where the glass catfish shoal used to hold. The species is gone, but the
+// shoal's position is still stepped every frame (it costs nothing and the code
+// path is shared), so it needs a band of its own.
+static const float TGC_LO = 100.0f, TGC_HI = 175.0f;
 
 // C3 build: the stocking is cut down for speed - every fish costs simulation
 // and drawing time, and the C3 has neither to spare. The S3 build has
@@ -312,8 +322,8 @@ static const float TRIG_WRAP = 200.0f * 2.0f * (float)M_PI;
 static const float GAG_CHANCE = 0.05f;
 
 // --- choosing what goes in each place, over the serial line -----------------
-// The five places, in order: 1 the neons' five, 2 the guppies' five, 3 the
-// guppies' three, 4 the black tetras' three, 5 the corydoras' two. Each can be
+// The five places, in order: 1 the neons' three, 2 the guppies' five, 3 the
+// guppies' three, 4 the two above the bottom, 5 the loach's one. Each can be
 // left to chance (RND) or set to a kind; a set place takes any kind at all,
 // whatever it would normally be dealt. The Aquarium_Espresso.ino console
 // reads and writes these and keeps them in NVS.
