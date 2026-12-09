@@ -3,6 +3,7 @@
 #include "fastmath.h"
 #include "bubbles.h"
 #include "cardfish.h"
+#include "scenery.h"
 
 static inline float rnd(float a, float b) {
   return a + (float)esp_random() / 4294967296.0f * (b - a);
@@ -104,6 +105,9 @@ static void makeFish(Fish& f, const SpeciesCfg* cfg, bool school, int sid,
   // panchax hangs under the surface waiting for something to land on it
   else if (cfg->key == SP_PUFFER)  f.pers = r < 0.60f ? PERS_HOVERER : PERS_LOAFER;
   else if (cfg->key == SP_PANCHAX) f.pers = r < 0.70f ? PERS_HOVERER : PERS_NONE;
+  // an ocellaris clown lives in an anemone, not in a mood: its acts are the
+  // trip down to the crown and the time it spends in it (see ACT_HOME)
+  else if (cfg->key == SP_CLOWN)   f.pers = PERS_NONE;
   // these three run on their own acts, not on a mood
   else if (cfg->key == SP_HATCHET || cfg->key == SP_TRANSLUCENT || cfg->key == SP_LOACH)
                                  f.pers = PERS_NONE;
@@ -120,6 +124,7 @@ static void makeFish(Fish& f, const SpeciesCfg* cfg, bool school, int sid,
   // for the shrimp, to its next proper swim rather than another scoot.
   f.nextAct = (cfg->key == SP_CORY)   ? rnd(10, 90)
             : (cfg->key == SP_SHRIMP) ? rnd(8, 45)
+            : (cfg->key == SP_CLOWN)  ? rnd(6, 20)
             : (cfg->key == SP_NEON)   ? rnd(0.5f, 3.0f) : rnd(5, 30);
   f.holdX = f.x; f.holdY = f.y;
   if (cfg->key == SP_TRANSLUCENT) {
@@ -965,7 +970,20 @@ static float stepAct(Sim& sim, Fish& f, float dt) {
 
     case ACT_SWIM:
       f.nextAct -= dt;
-      if (f.pers != PERS_NONE && f.nextAct <= 0 && sim.stress < 0.2f) {
+      // A clownfish keeps a house. It goes down to one of the two anemones -
+      // down being against its own layer, which is why the act has to exist:
+      // the layer clamp only lets go while an act is running.
+      if (f.cfg->key == SP_CLOWN && f.nextAct <= 0 && sim.stress < 0.2f) {
+        const int i = (rnd01() < 0.5f) ? 0 : 1;
+        f.holdX = sceneryAnemoneX(i);
+        f.holdY = sceneryAnemoneY(i);
+        f.act = ACT_HOME;
+        // The trip is long on purpose: at ten pixels a second, from its layer
+        // down to the bed is most of a minute's worth of swimming, and cutting
+        // it short would make the arrival read as a teleport.
+        f.actT = 28.0f;
+        want = 0.95f;                  // it sets off this frame, not the next
+      } else if (f.pers != PERS_NONE && f.nextAct <= 0 && sim.stress < 0.2f) {
         if (f.pers == PERS_HOVERER) {
           f.act = ACT_HOLD;
           f.actT = (f.cfg->key == SP_NEON) ? rnd(6, 20) : rnd(4, 15);
@@ -1033,6 +1051,38 @@ static float stepAct(Sim& sim, Fish& f, float dt) {
       want = 0.045f;
       f.actT -= dt;
       if (f.actT <= 0) { f.act = ACT_SWIM; f.nextAct = rnd(15, 38); }
+      break;
+
+    case ACT_HOME:
+      // down to the anemone, nose into the crown. Faster than a cruise: a
+      // clownfish going home does not dawdle, and the trip is most of what
+      // makes the arrival read.
+      f.tx = f.holdX; f.ty = f.holdY; want = 0.95f;
+      f.actT -= dt;
+      if (fabsf(f.x - f.holdX) < 12.0f && fabsf(f.y - f.holdY) < 9.0f) {
+        f.act = ACT_NEST; f.actT = rnd(4.0f, 9.0f);
+      } else if (f.actT <= 0) {
+        // it could not get there - a bigger fish in the way, the glass. Back to
+        // swimming rather than hanging at the bed with nowhere to be.
+        f.act = ACT_SWIM; f.nextAct = rnd(15, 45); f.retarget = 0.0f;
+      }
+      break;
+
+    case ACT_NEST:
+      // in the crown. It rides the tentacles instead of swimming: a slow weave
+      // over the oral disc and barely a tailbeat. That stillness is the point -
+      // a fish that sat down on a rock would read as a fish that had stopped,
+      // one that hangs over the fan reads as one that lives there.
+      f.tx = f.holdX + 9.0f * fsin(sim.tw * 0.55f + f.phase);
+      f.ty = f.holdY + 2.5f * fsin(sim.tw * 0.90f + f.phase * 0.7f);
+      want = 0.12f;
+      f.actT -= dt;
+      if (f.actT <= 0) {
+        f.act = ACT_SWIM; f.nextAct = rnd(40.0f, 120.0f);
+        // the target it was steering at is still the crown it just left; let
+        // the swimmer pick a fresh one inside its own layer on the next frame
+        f.retarget = 0.0f;
+      }
       break;
   }
 
@@ -1763,4 +1813,19 @@ void tapWater(Sim& sim, float x, float y) {
   for (int i = 0; i < 2 && i < sim.n; i++) {
     if (dist[order[i]] < 130) startDepthEvent(sim.fish[order[i]], true);
   }
+}
+
+// --- the anemones are told where the clownfish is ---------------------------
+// One fish at most is ever in or on its way to a crown, so this hands over that
+// one and lets scenery.cpp work out what it means at each anemone. No fish =
+// no lure, and the fans go back to breathing on their own.
+void clownfishLure(const Sim& sim) {
+  for (int i = 0; i < sim.n; i++) {
+    const Fish& f = sim.fish[i];
+    if (f.cfg->key != SP_CLOWN) continue;
+    if (f.act != ACT_HOME && f.act != ACT_NEST) continue;
+    sceneryLure(f.x, f.y, 1.0f);
+    return;
+  }
+  sceneryLure(0.0f, 0.0f, 0.0f);
 }

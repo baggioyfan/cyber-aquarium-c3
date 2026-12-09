@@ -20,4 +20,16 @@
 
 void sceneryDraw(int y0, int y1);   // from plantsDraw, rows [y0, y1)
 
+// --- the anemones, as the behaviour code needs them -------------------------
+// A clownfish has a host. The sim steers one down to an anemone and holds it
+// there; the anemone leans its tentacles towards the fish in return. The
+// numbers stay in scenery.cpp beside the drawing, so there is one copy of them.
+int   sceneryAnemoneCount();
+float sceneryAnemoneX(int i);       // centre of its foot, px
+float sceneryAnemoneY(int i);       // the row a clownfish settles on, just above
+                                    // the tentacle tips
+// What the tentacles have to lean towards, set once a frame before the bands
+// are drawn: s = 0 means nothing is there and the fan does what it always did.
+void  sceneryLure(float x, float y, float s);
+
 #endif // PIXAQ_SCENERY_H

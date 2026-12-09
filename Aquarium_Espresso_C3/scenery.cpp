@@ -38,6 +38,11 @@ const int RC_X    = 54;                 // rock centre
 const int RC_RX   = 20, RC_RY = 14;
 const int CO_H    = 30;                 // coral height above the rock
 
+// What a clownfish in the crown looks like from here: where it is, and how
+// much of the fan should care. Set once a frame by sceneryLure(), read by
+// every anemone drawn in that frame. Single core, so a plain global is enough.
+float sLureX = 0.0f, sLureY = 0.0f, sLureS = 0.0f;
+
 // Direct store, no dirty mark: this is backdrop, and the caller has already
 // marked every row of the band as stale.
 inline void put(int x, int y, uint16_t c, int y0, int y1) {
@@ -136,6 +141,23 @@ void anemone(int cx, float t, int b0, int b1) {
   // Nine tentacles, stepped in ten short segments. Six long ones read as a
   // comb and thirteen short ones fuse into one pink lump: nine is the number
   // where the gaps survive at this size.
+  //
+  // A clownfish sitting in the crown is the one thing these tentacles react to:
+  // `pull` leans the fan towards it sideways, `excite` straightens and livens
+  // it - the fan closing round the fish is the whole read, and it costs one
+  // distance per anemone per frame.
+  float pull = 0.0f, excite = 0.0f;
+  if (sLureS > 0.0f) {
+    const float lx = sLureX - (float)cx;
+    const float ly = sLureY - (float)ry;          // negative: the fish is above
+    const float d2 = lx * lx + ly * ly;
+    const float reach = 34.0f;
+    if (d2 < reach * reach) {
+      excite = sLureS * (1.0f - sqrtf(d2) * (1.0f / reach));
+      pull = (lx / 12.0f < -1.0f) ? -1.0f : (lx / 12.0f > 1.0f ? 1.0f : lx / 12.0f);
+      pull *= excite;
+    }
+  }
   const int N = 9;
   const int steps = 10;
   const float L = (float)w * 0.88f;
@@ -143,13 +165,17 @@ void anemone(int cx, float t, int b0, int b1) {
     const float u = ((float)i + 0.5f) / (float)N;
     float x = (float)cx - (float)topW * 0.46f + u * (float)topW * 0.92f;
     float y = (float)(ry - 1);
-    const float a0 = (u - 0.5f) * 0.85f;         // outermost lean at the root
+    // the outermost lean at the root, taken in as the fan closes round a fish
+    const float a0 = (u - 0.5f) * 0.85f * (1.0f - 0.45f * excite);
     for (int j = 0; j < steps; j++) {
       const float f = ((float)j + 1.0f) / (float)steps;
       // near vertical at the root, opening out with height, plus a wave that
-      // grows towards the tip so the whole fan breathes
+      // grows towards the tip so the whole fan breathes - and, when a fish is
+      // in it, the wave runs harder and the tips lean its way
       const float ang = a0 * (0.35f + 1.05f * f)
-                      + 0.34f * fsin(t + (float)i * 0.9f + f * 2.6f) * f;
+                      + 0.34f * (1.0f + 0.9f * excite)
+                          * fsin(t + (float)i * 0.9f + f * 2.6f) * f
+                      + pull * 0.55f * f;
       const float nx = x + fsin(ang) * (L / (float)steps);
       const float ny = y - fcos(ang) * (L / (float)steps);
       seg((int)x, (int)y, (int)(nx + 0.5f), (int)(ny + 0.5f), C_AN_TEN, b0, b1);
@@ -170,4 +196,23 @@ void sceneryDraw(int y0, int y1) {
   rock(y0, y1);
   coral(t, y0, y1);
   for (int i = 0; i < 2; i++) anemone(AN_X[i], t * (1.0f + 0.17f * (float)i), y0, y1);
+}
+
+void sceneryLure(float x, float y, float s) {
+  sLureX = x; sLureY = y; sLureS = s;
+}
+
+int sceneryAnemoneCount() { return 2; }
+
+float sceneryAnemoneX(int i) { return (float)AN_X[i & 1]; }
+
+// Where a clownfish settles: the rows its tentacles reach, less a little, so
+// the fish sits in the crown with the tips over its belly rather than on top of
+// the fan. Derived from the same numbers the drawing uses, so moving the
+// anemone moves the fish with it.
+float sceneryAnemoneY(int i) {
+  (void)i;
+  const int colH = AN_W * 38 / 100;
+  const float L = (float)AN_W * 0.88f;
+  return (float)(BED - colH - (int)(L * 0.95f));
 }

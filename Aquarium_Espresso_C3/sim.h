@@ -100,6 +100,8 @@ enum FishAct : uint8_t {
   ACT_STATION,
   // clown loach: lying on its side, and running up and down the glass
   ACT_PLAYDEAD, ACT_DANCE,
+  // clownfish: down to the anemone it lives in, then held in the crown
+  ACT_HOME, ACT_NEST,
 };
 
 struct Fish {
@@ -342,6 +344,12 @@ void makeSim(Sim& sim);
 void stepSim(Sim& sim, float dt);
 void tapWater(Sim& sim, float x, float y);
 void startDepthEvent(Fish& f, bool stress);
+
+// What the anemones have to lean towards this frame: a clownfish that is on its
+// way into one, or sitting in it. Called once a frame, before the bands are
+// drawn; with no such fish it clears the lure and the fan does what it always
+// did.
+void clownfishLure(const Sim& sim);
 
 // walk the motion trail backwards by `back` px (measured in 3D)
 void trailAt(const Trail& tr, float hx, float hy, float hz, float back,

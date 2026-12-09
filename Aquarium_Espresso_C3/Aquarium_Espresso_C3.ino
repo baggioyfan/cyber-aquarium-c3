@@ -448,6 +448,11 @@ void loop() {
   if (secretT >= 0.0f || secretWas) fbDirtyAll();
   secretWas = secretT >= 0.0f;
 
+  // What the anemones lean towards goes in before the bands, because the bed is
+  // painted inside them: with a clownfish in a crown the tentacles turn to it
+  // for that frame, and with none they breathe as they always did.
+  clownfishLure(sim);
+
   // The pusher still has the previous frame on the wire. Each band's rows
   // are free once that band has gone, and the backdrop and the bubbles go
   // back into them then; nothing else may touch FB before the whole frame
