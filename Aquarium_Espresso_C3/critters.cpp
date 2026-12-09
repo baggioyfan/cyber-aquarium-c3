@@ -7,12 +7,12 @@
 // Where they may stand. Taken from the bed itself at init - the blades start at
 // plantsTop() - so that if the bed ever moves the walkers move with it. The
 // outer 10 px is masked by the prism rim, so the floor stops short of that.
-static float sY0 = 170.0f, sY1 = 216.0f;
 static const int N_SHRIMP = 2;
 static const int N_CRAB = 1;
 
 struct Walker {
   float x, y;        // top-left of the sprite
+  float yMin, yMax;  // the rows this one is allowed to stand on
   float dir;         // +1 faces +x
   float speed;
   float walk;        // distance walked, in px; drives the frame
@@ -29,6 +29,8 @@ static inline float rndf(float a, float b) {
 
 static void place(Walker& w, float y0, float y1, float speed) {
   w.x = rndf(8.0f, FB_W - SHRIMP_W - 8.0f);
+  w.yMin = y0;
+  w.yMax = y1;
   w.y = rndf(y0, y1);
   w.dir = rndf(0.0f, 1.0f) < 0.5f ? -1.0f : 1.0f;
   w.speed = speed * rndf(0.8f, 1.2f);
@@ -39,14 +41,15 @@ static void place(Walker& w, float y0, float y1, float speed) {
 }
 
 void crittersInit() {
-  // Shrimp work the top of the bed where the blades are tall; the crab keeps to
-  // the very bottom, where a crab would be.
-  sY0 = (float)plantsTop() + 4.0f;
-  sY1 = (float)FB_H - 24.0f;
+  // Shrimp work the top of the bed where the blades are tall. The crab keeps to
+  // the floor - and, since it is bound by its own rows rather than by the bed's,
+  // it stays there: a crab that drifts up the weeds reads as a spider.
+  const float canopyLo = (float)plantsTop() + 4.0f;
+  const float floorTop = (float)(FB_H - 11 - (CRAB_H - 1));   // feet on the last lit row
   for (int i = 0; i < N_SHRIMP; i++)
-    place(gWalkers[i], sY0, sY0 + 24.0f, 4.5f);
+    place(gWalkers[i], canopyLo, canopyLo + 24.0f, 4.5f);
   for (int i = 0; i < N_CRAB; i++)
-    place(gWalkers[N_SHRIMP + i], sY1 - 6.0f, sY1, 3.6f);
+    place(gWalkers[N_SHRIMP + i], floorTop, floorTop + 1.0f, 3.6f);
 }
 
 void crittersStep(float dt) {
@@ -80,11 +83,10 @@ void crittersStep(float dt) {
     if (rndf(0.0f, 1.0f) < dt * (crab ? 0.18f : 0.35f)) {
       w.pause = rndf(1.2f, 5.0f);
       if (!crab && rndf(0.0f, 1.0f) < 0.4f) { w.hopT = 0.001f; }
-      // a new line to work along, a few rows off - never out of the bed
-      const float lim = crab ? sY1 : sY0 + 24.0f;
+      // a new line to work along, a few rows off - never out of its own band
       w.y += rndf(-3.0f, 3.0f);
-      if (w.y < sY0) w.y = sY0;
-      if (w.y > lim) w.y = lim;
+      if (w.y < w.yMin) w.y = w.yMin;
+      if (w.y > w.yMax) w.y = w.yMax;
     }
   }
 }
